@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel – QuizMaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="nav"></div>
+<main class="container page">
+  <div class="section-head"><h1>Admin Panel</h1><p>Manage categories, quizzes, questions, results and users.</p></div>
+  <div class="tabs" id="adminTabs">
+    <button class="tab active" data-tab="quizzes">Quizzes & Questions</button>
+    <button class="tab" data-tab="categories">Categories</button>
+    <button class="tab" data-tab="results">Results</button>
+    <button class="tab" data-tab="users">Users</button>
+  </div>
+  <section id="tab-quizzes" class="tab-panel">
+    <div class="admin-split">
+      <div class="card">
+        <div class="card-head"><h3>All Quizzes</h3><button class="btn btn-primary btn-sm" id="newQuizBtn"><i class="fa-solid fa-plus"></i> New Quiz</button></div>
+        <div class="table-scroll"><table class="table"><thead><tr><th>Title</th><th>Category</th><th>Questions</th><th>Time</th><th>Actions</th></tr></thead><tbody id="quizAdminBody"></tbody></table></div>
+      </div>
+      <div class="card" id="questionPanel">
+        <div class="card-head"><h3 id="qPanelTitle">Questions</h3><button class="btn btn-primary btn-sm" id="newQBtn"><i class="fa-solid fa-plus"></i> Add Question</button></div>
+        <div id="qList" class="q-admin-list"></div>
+      </div>
+    </div>
+  </section>
+  <section id="tab-categories" class="tab-panel hidden">
+    <div class="admin-split">
+      <div class="card">
+        <div class="card-head"><h3>Categories</h3></div>
+        <div class="table-scroll"><table class="table"><thead><tr><th>Name</th><th>Icon</th><th>Quizzes</th><th>Actions</th></tr></thead><tbody id="catAdminBody"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3 id="catFormTitle">Add Category</h3>
+        <form id="catForm" novalidate>
+          <input type="hidden" id="catId">
+          <div class="field"><label for="catName">Name</label><input id="catName" required maxlength="40"></div>
+          <div class="field"><label for="catIcon">Font Awesome icon class (e.g. fa-solid fa-code)</label><input id="catIcon" required value="fa-solid fa-book"></div>
+          <div class="field"><label for="catDesc">Short description</label><input id="catDesc" required maxlength="90"></div>
+          <button class="btn btn-primary btn-block">Save Category</button>
+        </form>
+      </div>
+    </div>
+  </section>
+  <section id="tab-results" class="tab-panel hidden">
+    <div class="card">
+      <div class="card-head"><h3>All Quiz Results</h3><button class="btn btn-ghost btn-sm" id="exportBtn"><i class="fa-solid fa-file-csv"></i> Export CSV</button></div>
+      <div class="table-scroll"><table class="table"><thead><tr><th>Student</th><th>Quiz</th><th>Score</th><th>%</th><th>Time</th><th>Date</th></tr></thead><tbody id="resAdminBody"></tbody></table></div>
+    </div>
+  </section>
+  <section id="tab-users" class="tab-panel hidden">
+    <div class="card">
+      <div class="card-head"><h3>Registered Users</h3></div>
+      <div class="table-scroll"><table class="table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Attempts</th><th>Actions</th></tr></thead><tbody id="userAdminBody"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<div id="footer"></div>
+<div id="toasts"></div>
+<div id="modalRoot"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

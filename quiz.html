@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Take Quiz – QuizMaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="nav"></div>
+<main class="container page">
+  <div id="quizHeader" class="quiz-head"></div>
+  <div class="quiz-layout">
+    <div class="quiz-main card">
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div id="questionArea"></div>
+      <div class="quiz-nav-btns">
+        <button class="btn btn-ghost" id="prevBtn"><i class="fa-solid fa-arrow-left"></i> Previous</button>
+        <button class="btn btn-primary" id="nextBtn">Next <i class="fa-solid fa-arrow-right"></i></button>
+        <button class="btn btn-success hidden" id="submitBtn"><i class="fa-solid fa-check"></i> Submit Quiz</button>
+      </div>
+    </div>
+    <aside class="quiz-side card">
+      <h3><i class="fa-solid fa-list-check"></i> Questions</h3>
+      <div class="q-nav" id="qNav"></div>
+      <div class="legend">
+        <span><i class="dot answered"></i> Answered</span>
+        <span><i class="dot current"></i> Current</span>
+        <span><i class="dot"></i> Unanswered</span>
+      </div>
+      <button class="btn btn-success btn-block" id="sideSubmit"><i class="fa-solid fa-paper-plane"></i> Submit Quiz</button>
+      <p class="side-note">Unanswered questions are marked wrong on submit.</p>
+    </aside>
+  </div>
+</main>
+<div id="footer"></div>
+<div id="toasts"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/quiz.js"></script>
+</body>
+</html>

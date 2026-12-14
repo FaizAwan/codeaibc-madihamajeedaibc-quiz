@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizMaster – Test Your Knowledge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="nav"></div>
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text reveal">
+        <span class="pill"><i class="fa-solid fa-bolt"></i> 16 quizzes · 8 categories</span>
+        <h1>Test Your <span class="grad">Knowledge</span></h1>
+        <p>QuizMaster is a modern online examination platform with timed multiple-choice quizzes across eight subjects. Track your scores, earn badges and climb the leaderboard.</p>
+        <div class="hero-actions">
+          <a href="quizzes.html" class="btn btn-primary btn-lg"><i class="fa-solid fa-play"></i> Start Quiz</a>
+          <a href="leaderboard.html" class="btn btn-ghost btn-lg"><i class="fa-solid fa-trophy"></i> Leaderboard</a>
+        </div>
+        <div class="hero-stats" id="heroStats"></div>
+      </div>
+      <div class="hero-art reveal" aria-hidden="true">
+        <div class="art-card art-a"><i class="fa-solid fa-brain"></i><div><strong>Smart Scoring</strong><span>Instant results</span></div></div>
+        <div class="art-card art-b"><i class="fa-solid fa-stopwatch"></i><div><strong>Timed Quizzes</strong><span>Real exam feel</span></div></div>
+        <div class="art-card art-c"><i class="fa-solid fa-medal"></i><div><strong>Badges</strong><span>Earn achievements</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><h2>Featured Categories</h2><p>Pick a subject and start practising.</p></div>
+      <div class="grid grid-4" id="catGrid"></div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container">
+      <div class="section-head"><h2>Popular Quizzes</h2><p>The most attempted quizzes this week.</p></div>
+      <div class="grid grid-3" id="popGrid"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container stats-band" id="statsBand"></div>
+  </section>
+
+  <section class="section alt">
+    <div class="container cta-box">
+      <h2>Ready to challenge yourself?</h2>
+      <p>Create a free account to save your results, earn badges and appear on the leaderboard.</p>
+      <div class="hero-actions center">
+        <a href="login.html" class="btn btn-primary btn-lg">Register Free</a>
+        <a href="quizzes.html" class="btn btn-ghost btn-lg">Browse Quizzes</a>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="footer"></div>
+<div id="toasts"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

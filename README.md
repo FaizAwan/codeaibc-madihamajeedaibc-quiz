@@ -1,2 +1,5 @@
-# codeaibc-madihamajeedaibc-quiz
-quiz by madiha
+# quiz
+
+Built by **madiha** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/madihamajeedaibc/quiz/
