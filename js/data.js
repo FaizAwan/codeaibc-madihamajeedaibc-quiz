@@ -1,142 +1,221 @@
-/* ===== QuizMaster seed data + storage helpers ===== */
-const DB = {
-  get(key, fallback){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } },
-  set(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+/* ============================================================
+   MindSpark — storage keys, helpers and seed data
+   All data lives in localStorage (demo persistence, this browser only).
+   ============================================================ */
+const MS = {
+  catsKey:'ms_categories', quizKey:'ms_quizzes', usersKey:'ms_users',
+  sessionKey:'ms_session', resultsKey:'ms_results', lbKey:'ms_lb',
+  progressKey:'ms_progress', themeKey:'ms_theme'
 };
-const K = { users:'qm_users', session:'qm_session', cats:'qm_categories', quizzes:'qm_quizzes', results:'qm_results', theme:'qm_theme', progress:'qm_progress' };
+
+/* Tiny demo-only hash for passwords (this is a browser demo, not a real server). */
+function msHash(s){
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return 'h' + (h >>> 0).toString(36);
+}
+function uid(){ return 'ms' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function readJSON(key, fallback){
+  try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; }
+  catch(e){ return fallback; }
+}
+function writeJSON(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+/* ---- Accessors used across all pages ---- */
+function getCats(){ return readJSON(MS.catsKey, []); }
+function saveCats(v){ writeJSON(MS.catsKey, v); }
+function getQuizzes(){ return readJSON(MS.quizKey, []); }
+function saveQuizzes(v){ writeJSON(MS.quizKey, v); }
+function getUsers(){ return readJSON(MS.usersKey, []); }
+function saveUsers(v){ writeJSON(MS.usersKey, v); }
+function getResults(){ return readJSON(MS.resultsKey, []); }
+function saveResults(v){ writeJSON(MS.resultsKey, v); }
+function getLb(){ return readJSON(MS.lbKey, []); }
+function saveLb(v){ writeJSON(MS.lbKey, v); }
+
+/* ---- Seed data (runs once) ---- */
+function q(text, options, answer){ return { q:text, options, answer }; }
 
 function seedData(){
-  if(!DB.get(K.cats, null)){
-    DB.set(K.cats, [
-      {id:'cs', name:'Computer Science', icon:'fa-solid fa-microchip', desc:'Hardware, software and computing basics.'},
-      {id:'gk', name:'General Knowledge', icon:'fa-solid fa-earth-americas', desc:'World facts, capitals and records.'},
-      {id:'math', name:'Mathematics', icon:'fa-solid fa-square-root-variable', desc:'Arithmetic, algebra and geometry.'},
-      {id:'sci', name:'Science', icon:'fa-solid fa-flask', desc:'Physics, chemistry and biology.'},
-      {id:'eng', name:'English', icon:'fa-solid fa-spell-check', desc:'Grammar, vocabulary and tenses.'},
-      {id:'prog', name:'Programming', icon:'fa-solid fa-code', desc:'JavaScript, Python and web basics.'},
-      {id:'isl', name:'Islamic Studies', icon:'fa-solid fa-mosque', desc:'Basic Islamic knowledge and history.'},
-      {id:'ca', name:'Current Affairs', icon:'fa-solid fa-newspaper', desc:'World bodies, politics and economy.'}
+  if (!localStorage.getItem(MS.catsKey)){
+    saveCats([
+      { id:'computer', name:'Computer Science', icon:'💻', desc:'Hardware, software and computing basics.' },
+      { id:'gk',       name:'General Knowledge', icon:'🌍', desc:'World facts, geography and capitals.' },
+      { id:'math',     name:'Mathematics',       icon:'➗', desc:'Arithmetic, algebra and problem solving.' },
+      { id:'science',  name:'Science',           icon:'🔬', desc:'Physics, chemistry and biology essentials.' },
+      { id:'english',  name:'English',           icon:'📖', desc:'Grammar, vocabulary and usage.' },
+      { id:'programming', name:'Programming',    icon:'⌨️', desc:'JavaScript, HTML and CSS fundamentals.' },
+      { id:'islamic',  name:'Islamic Studies',   icon:'🕌', desc:'Pillars of Islam, Quran and Prophets.' },
+      { id:'current',  name:'Current Affairs',   icon:'📰', desc:'World events, organisations and Pakistan affairs.' }
     ]);
   }
-  if(!DB.get(K.quizzes, null)){
-    const q = (id,cat,title,desc,dur,qs)=>({id,cat,title,desc,duration:dur,questions:qs.map(a=>({q:a[0],options:a[1],answer:a[2]}))});
-    DB.set(K.quizzes, [
-      q('cs1','cs','Computer Fundamentals','Test your basics of computers and the internet.',10,[
-        ['What does CPU stand for?',['Central Processing Unit','Computer Personal Unit','Central Print Utility','Control Panel Unit'],0],
-        ['Which of these is an input device?',['Monitor','Keyboard','Speaker','Printer'],1],
-        ['RAM is a type of:',['Permanent memory','Volatile memory','Secondary storage','Optical storage'],1],
-        ['HTML stands for:',['HyperText Markup Language','High Transfer Machine Language','HyperTool Multi Language','Home Text Markup Language'],0],
-        ['Which of the following is an operating system?',['Photoshop','Linux','Excel','Chrome'],1]]),
-      q('cs2','cs','Advanced Computer Concepts','Binary numbers, networking and history of computing.',12,[
-        ['The binary representation of decimal 10 is:',['1010','1100','1001','1110'],0],
-        ['Who is known as the father of computers?',['Alan Turing','Charles Babbage','Bill Gates','John von Neumann'],1],
-        ['The default port for HTTP is:',['21','80','443','25'],1],
-        ['URL stands for:',['Uniform Resource Locator','Universal Reference Link','United Router Line','Uniform Router Locator'],0],
-        ['Which language is typically compiled (not interpreted)?',['Python','JavaScript','C','HTML'],2]]),
-      q('gk1','gk','World General Knowledge','Facts about the world every student should know.',8,[
-        ['What is the capital of Japan?',['Osaka','Kyoto','Tokyo','Beijing'],2],
-        ['Which is the largest ocean on Earth?',['Atlantic','Indian','Arctic','Pacific'],3],
-        ['The largest planet in our solar system is:',['Saturn','Jupiter','Neptune','Earth'],1],
-        ['The Eiffel Tower is located in:',['London','Rome','Paris','Berlin'],2],
-        ['The currency of the United Kingdom is:',['Euro','Dollar','Pound Sterling','Yen'],2]]),
-      q('gk2','gk','World Capitals & Records','Capitals, rivers and world records.',8,[
-        ['What is the capital of Australia?',['Sydney','Melbourne','Canberra','Perth'],2],
-        ['The longest river in the world is:',['Amazon','Nile','Yangtze','Indus'],1],
-        ['The smallest country in the world is:',['Monaco','Vatican City','Malta','Bahrain'],1],
-        ['The Great Wall is located in:',['Japan','Mongolia','China','Korea'],2],
-        ['Mount Everest lies on the border of Nepal and:',['India','China (Tibet)','Pakistan','Bhutan'],1]]),
-      q('math1','math','Basic Mathematics','Arithmetic, percentages and powers.',10,[
-        ['What is 12 × 8?',['86','96','106','88'],1],
-        ['√144 = ?',['10','11','12','14'],2],
-        ['15% of 200 is:',['25','30','35','40'],1],
-        ['The LCM of 4 and 6 is:',['8','10','12','24'],2],
-        ['7 squared equals:',['42','49','56','64'],1]]),
-      q('math2','math','Algebra & Geometry','Equations, angles and formulas.',12,[
-        ['Solve for x: 2x + 6 = 18',['4','5','6','8'],2],
-        ['The sum of angles in a triangle is:',['90°','180°','270°','360°'],1],
-        ['The area of a circle is:',['2πr','πr²','πd','r²/π'],1],
-        ['(a + b)² equals:',['a²+b²','a²+2ab+b²','a²+ab+b²','2a+2b'],1],
-        ['The value of π is approximately:',['2.14','3.14','3.41','4.13'],1]]),
-      q('sci1','sci','Basic Science','Biology, chemistry and everyday science.',10,[
-        ['The chemical formula of water is:',['CO2','H2O','O2','NaCl'],1],
-        ['The powerhouse of the cell is:',['Nucleus','Mitochondria','Ribosome','Cell wall'],1],
-        ['The speed of light is approximately:',['3×10⁸ m/s','3×10⁶ m/s','3×10⁵ m/s','3×10³ m/s'],0],
-        ['Which gas do plants absorb during photosynthesis?',['Oxygen','Nitrogen','Carbon dioxide','Hydrogen'],2],
-        ['Water boils at (at sea level):',['90°C','100°C','110°C','120°C'],1]]),
-      q('sci2','sci','Physics & Chemistry','Forces, elements and reactions.',12,[
-        ["Newton's second law is expressed as:",['E=mc²','F=ma','PV=nRT','v=u+at'],1],
-        ['The chemical symbol of gold is:',['Go','Gd','Au','Ag'],2],
-        ['The SI unit of force is:',['Joule','Watt','Newton','Pascal'],2],
-        ['A solution with pH less than 7 is:',['Basic','Neutral','Acidic','Amphoteric'],2],
-        ['Which planet is known as the Red Planet?',['Venus','Mars','Jupiter','Mercury'],1]]),
-      q('eng1','eng','English Grammar','Tenses, plurals and sentence correction.',8,[
-        ['She ___ to school every day.',['go','goes','going','gone'],1],
-        ['The plural of "child" is:',['childs','children','childes','childrens'],1],
-        ['Choose the synonym of "happy":',['sad','joyful','angry','tired'],1],
-        ['The opposite of "brave" is:',['bold','cowardly','strong','kind'],1],
-        ['I have been living here ___ 2010.',['for','since','from','at'],1]]),
-      q('eng2','eng','Vocabulary & Tenses','Word power and verb forms.',8,[
-        ['The past tense of "go" is:',['goed','gone','went','going'],2],
-        ['In "She read a book", the word "book" is a:',['verb','adjective','noun','adverb'],2],
-        ['Choose the correct spelling:',['necesary','neccessary','necessary','necessery'],2],
-        ['The antonym of "ancient" is:',['old','modern','historic','classic'],1],
-        ['The idiom "break the ice" means:',['to break something','to start a conversation','to end a friendship','to be cold'],1]]),
-      q('prog1','prog','JavaScript Basics','Core JavaScript for beginners.',10,[
-        ['What does typeof null return?',['"null"','"object"','"undefined"','"number"'],1],
-        ['Array indexes in JavaScript start at:',['1','-1','0','any number'],2],
-        ['Who created JavaScript?',['Microsoft','Netscape','Google','Oracle'],1],
-        ['What does === check?',['Value only','Type only','Value and type','Reference only'],2],
-        ['Which keyword declares a block-scoped variable?',['var','let','function','static'],1]]),
-      q('prog2','prog','Python & Web Basics','Python syntax and web fundamentals.',10,[
-        ['Which method adds an item to a Python list?',['push()','add()','append()','insertAt()'],2],
-        ['Which keyword defines a function in Python?',['func','def','function','define'],1],
-        ['CSS stands for:',['Computer Style Sheets','Cascading Style Sheets','Creative Style System','Colored Style Sheets'],1],
-        ['Which HTML tag creates a hyperlink?',['<link>','<a>','<href>','<url>'],1],
-        ['Python prints output using:',['echo','console.log','print()','printf()'],2]]),
-      q('isl1','isl','Islamic Basics','Pillars, the Holy Quran and prophets.',8,[
-        ['How many pillars of Islam are there?',['3','4','5','6'],2],
-        ['The first Surah of the Holy Quran is:',['Al-Baqarah','Al-Fatiha','Al-Ikhlas','Yaseen'],1],
-        ['The holy book of Muslims is:',['Torat','Zaboor','Injeel','Quran'],2],
-        ['In which month do Muslims fast?',['Shaban','Rajab','Ramadan','Muharram'],2],
-        ['The first prophet of Allah was:',['Hazrat Nuh (AS)','Hazrat Adam (AS)','Hazrat Ibrahim (AS)','Hazrat Musa (AS)'],1]]),
-      q('isl2','isl','Islamic History','Seerah and early Islamic history.',10,[
-        ['The first Caliph of Islam was:',['Hazrat Umar (RA)','Hazrat Abu Bakr (RA)','Hazrat Ali (RA)','Hazrat Usman (RA)'],1],
-        ['The Battle of Badr was fought in which Hijri year?',['1 AH','2 AH','3 AH','5 AH'],1],
-        ['The Hijrah was the migration from Makkah to:',['Taif','Madinah','Damascus','Baghdad'],1],
-        ['The Qibla was changed from Bait-ul-Muqaddas to:',['Makkah','Madinah','Jerusalem','Kufa'],0],
-        ['The last prophet of Allah is:',['Hazrat Isa (AS)','Hazrat Musa (AS)','Hazrat Muhammad (PBUH)','Hazrat Yusuf (AS)'],2]]),
-      q('ca1','ca','World Affairs','International organisations and geography of politics.',8,[
-        ['The headquarters of the United Nations is in:',['Geneva','New York','Paris','London'],1],
-        ['Which organisation deals with global health?',['IMF','WHO','NATO','OPEC'],1],
-        ['The currency of Japan is:',['Won','Yuan','Yen','Ringgit'],2],
-        ['How many members are in the G7?',['5','7','10','20'],1],
-        ['The largest economy in the world is:',['China','USA','Japan','Germany'],1]]),
-      q('ca2','ca','Politics & Economy','Global institutions and agreements.',8,[
-        ['The IMF works for:',['Global monetary cooperation','Military defence','Sports development','Space research'],0],
-        ['The headquarters of NATO is in:',['Brussels','Rome','Vienna','Berlin'],0],
-        ['The headquarters of SAARC is in:',['Dhaka','Kathmandu','Delhi','Islamabad'],1],
-        ['The headquarters of OIC is in:',['Makkah','Jeddah','Cairo','Riyadh'],1],
-        ['The World Trade Organization (WTO) is based in:',['New York','Geneva','Paris','Tokyo'],1]])
+  if (!localStorage.getItem(MS.quizKey)){
+    saveQuizzes([
+      { id:'c1', catId:'computer', title:'Computer Basics', popular:true, duration:5,
+        desc:'Input/output devices, memory and everyday computing terms.',
+        questions:[
+          q('What does CPU stand for?',['Central Processing Unit','Computer Personal Unit','Central Print Unit','Control Program Unit'],0),
+          q('Which of these is an input device?',['Monitor','Printer','Keyboard','Speaker'],2),
+          q('1 Kilobyte equals how many bytes?',['1000','1024','2048','512'],1),
+          q('Which memory is volatile?',['RAM','ROM','Hard disk','SSD'],0),
+          q('What does OS stand for?',['Operating System','Order System','Output Source','Online Service'],0)
+        ]},
+      { id:'c2', catId:'computer', title:'Computer Fundamentals', popular:false, duration:5,
+        desc:'Software, shortcuts and internet terminology.',
+        questions:[
+          q('HTML is used to…?',['Style web pages','Structure web pages','Query databases','Compile programs'],1),
+          q('Which of these is an operating system?',['Windows','Google','Facebook','Photoshop'],0),
+          q('What is the full form of URL?',['Uniform Resource Locator','User Reference Link','Universal Remote Link','United Resource Library'],0),
+          q('Which company developed Windows?',['Apple','IBM','Microsoft','Intel'],2),
+          q('Which shortcut copies selected text?',['Ctrl+V','Ctrl+C','Ctrl+X','Ctrl+P'],1)
+        ]},
+      { id:'g1', catId:'gk', title:'World General Knowledge', popular:true, duration:5,
+        desc:'Oceans, capitals, mountains and continents.',
+        questions:[
+          q('Which is the largest ocean on Earth?',['Atlantic','Indian','Arctic','Pacific'],3),
+          q('What is the capital of Japan?',['Osaka','Tokyo','Kyoto','Beijing'],1),
+          q('Which is the tallest mountain in the world?',['K2','Kangchenjunga','Mount Everest','Makalu'],2),
+          q('How many continents are there?',['5','6','7','8'],2),
+          q('Which country is called the Land of the Rising Sun?',['China','Japan','Korea','Thailand'],1)
+        ]},
+      { id:'g2', catId:'gk', title:'GK Challenge', popular:false, duration:5,
+        desc:'Deserts, currencies, planets and rivers.',
+        questions:[
+          q('What is the national animal of Pakistan?',['Lion','Markhor','Tiger','Deer'],1),
+          q('Which is the largest hot desert?',['Gobi','Thar','Sahara','Kalahari'],2),
+          q('What is the currency of the United Kingdom?',['Euro','Dollar','Pound','Yen'],2),
+          q('Which planet is known as the Red Planet?',['Venus','Mars','Jupiter','Mercury'],1),
+          q('Which is generally considered the longest river in the world?',['Amazon','Nile','Yangtze','Indus'],1)
+        ]},
+      { id:'m1', catId:'math', title:'Basic Mathematics', popular:true, duration:5,
+        desc:'Multiplication, division, percentages and geometry.',
+        questions:[
+          q('15 × 4 = ?',['45','60','55','65'],1),
+          q('144 ÷ 12 = ?',['10','11','12','14'],2),
+          q('What is the square root of 81?',['7','8','9','11'],2),
+          q('25% of 200 = ?',['40','45','50','55'],2),
+          q('The angles of a triangle always sum to…?',['90°','180°','270°','360°'],1)
+        ]},
+      { id:'m2', catId:'math', title:'Algebra Essentials', popular:false, duration:6,
+        desc:'Simple equations, powers and simplification.',
+        questions:[
+          q('If x + 5 = 12, then x = ?',['5','6','7','8'],2),
+          q('Solve 2x = 18. x = ?',['8','9','10','6'],1),
+          q('What is 3² + 4²?',['24','25','49','12'],1),
+          q('If 3x − 6 = 0, then x = ?',['1','2','3','4'],1),
+          q('Simplify: 5a + 3a = ?',['8a','15a','8','2a'],0)
+        ]},
+      { id:'s1', catId:'science', title:'General Science', popular:true, duration:5,
+        desc:'Chemistry symbols, light, gases and heat.',
+        questions:[
+          q('What is the chemical formula of water?',['H2O','CO2','O2','NaCl'],0),
+          q('The speed of light is approximately…?',['300,000 km/s','150,000 km/s','300 km/s','3,000 km/s'],0),
+          q('Which gas do plants absorb for photosynthesis?',['Oxygen','Nitrogen','Carbon dioxide','Hydrogen'],2),
+          q('The human heart has how many chambers?',['2','3','4','5'],2),
+          q('What is the boiling point of water at sea level?',['90°C','100°C','110°C','80°C'],1)
+        ]},
+      { id:'s2', catId:'science', title:'Human Body', popular:false, duration:5,
+        desc:'Organs, bones, blood and digestion.',
+        questions:[
+          q('Which is the largest organ of the human body?',['Liver','Skin','Heart','Brain'],1),
+          q('How many bones are in an adult human body?',['206','306','106','256'],0),
+          q('Which organ pumps blood around the body?',['Lungs','Kidney','Heart','Stomach'],2),
+          q('Red blood cells mainly carry…?',['Oxygen','Hormones','Enzymes','Sugar'],0),
+          q('Where does digestion begin?',['Stomach','Mouth','Intestine','Liver'],1)
+        ]},
+      { id:'e1', catId:'english', title:'English Grammar', popular:true, duration:5,
+        desc:'Spelling, plurals, tenses and parts of speech.',
+        questions:[
+          q('Choose the correct spelling:',['Recieve','Receive','Receeve','Riceive'],1),
+          q('What is the plural of "child"?',['Childs','Children','Childes','Childrens'],1),
+          q('She ___ to school daily.',['go','goes','going','gone'],1),
+          q('Which of these is a noun?',['Quick','Beautiful','London','Slowly'],2),
+          q('What is the past tense of "write"?',['Writed','Wrote','Written','Writing'],1)
+        ]},
+      { id:'e2', catId:'english', title:'Vocabulary Test', popular:false, duration:5,
+        desc:'Synonyms, antonyms and word meanings.',
+        questions:[
+          q('Choose the synonym of "happy":',['Sad','Joyful','Angry','Tired'],1),
+          q('Choose the antonym of "brave":',['Bold','Fearless','Cowardly','Strong'],2),
+          q('The word "huge" means…?',['Tiny','Very large','Soft','Fast'],1),
+          q('One word for a person who writes books:',['Editor','Author','Reader','Printer'],1),
+          q('Choose the synonym of "begin":',['End','Start','Finish','Pause'],1)
+        ]},
+      { id:'p1', catId:'programming', title:'JavaScript Basics', popular:true, duration:6,
+        desc:'Variables, types, console and arrays.',
+        questions:[
+          q('Which keyword declares a variable in JavaScript?',['var','int','define','function'],0),
+          q('What does typeof "hello" return?',['text','string','word','char'],1),
+          q('Which is used to print in the console?',['console.log()','print()','echo','say()'],0),
+          q('Array indexes in JavaScript start at…?',['1','0','-1','Any number'],1),
+          q('Which starts a single-line comment in JS?',['<!--','//','#','/*'],1)
+        ]},
+      { id:'p2', catId:'programming', title:'HTML & CSS', popular:false, duration:6,
+        desc:'Tags, properties and web layout basics.',
+        questions:[
+          q('What does CSS stand for?',['Creative Style Sheet','Cascading Style Sheets','Computer Style Sheets','Colorful Style Sheets'],1),
+          q('Which tag creates a large heading?',['<head>','<h1>','<header>','<title>'],1),
+          q('Which CSS property changes text colour?',['font-color','text-color','color','background'],2),
+          q('What does HTML stand for?',['Hyper Text Markup Language','High Text Machine Language','Hyper Tabular Markup Language','Home Tool Markup Language'],0),
+          q('display:flex is used for…?',['Layout','Colour','Font size','Animation'],0)
+        ]},
+      { id:'i1', catId:'islamic', title:'Islamic Basics', popular:true, duration:5,
+        desc:'Pillars of Islam, the Quran and worship.',
+        questions:[
+          q('How many pillars of Islam are there?',['4','5','6','7'],1),
+          q('The holy book of Islam is the…?',['Quran','Bible','Torah','Zabur'],0),
+          q('How many times do Muslims pray daily?',['3','4','5','6'],2),
+          q('The first pillar of Islam is…?',['Salah','Zakat','Shahadah','Sawm'],2),
+          q('Fasting in Ramadan is which pillar?',['2nd','3rd','4th','5th'],2)
+        ]},
+      { id:'i2', catId:'islamic', title:'Prophets & Quran', popular:false, duration:5,
+        desc:'Surahs, revelation and the Prophets.',
+        questions:[
+          q('How many Surahs are in the Quran?',['100','114','120','99'],1),
+          q('Who is the final Prophet of Islam?',['Prophet Musa (A.S.)','Prophet Isa (A.S.)','Prophet Muhammad ﷺ','Prophet Ibrahim (A.S.)'],2),
+          q('Who was the first Prophet?',['Prophet Nuh (A.S.)','Prophet Adam (A.S.)','Prophet Yusuf (A.S.)','Prophet Dawud (A.S.)'],1),
+          q('The Quran was revealed over how many years?',['10','23','40','63'],1),
+          q('Which is the longest Surah of the Quran?',['Al-Baqarah','Al-Fatiha','Yasin','Al-Ikhlas'],0)
+        ]},
+      { id:'n1', catId:'current', title:'World Affairs', popular:true, duration:5,
+        desc:'Organisations, currencies and global issues.',
+        questions:[
+          q('Which organisation works for world peace?',['WHO','UN','FIFA','NATO'],1),
+          q('The WHO headquarters is located in…?',['New York','Geneva','Paris','London'],1),
+          q('What is the currency of the European Union?',['Dollar','Pound','Euro','Yen'],2),
+          q('Climate change is mainly caused by…?',['CO2 emissions','Rain','Wind','Clouds'],0),
+          q('Which global sports event is held every 4 years?',['Olympics','World Cup (yearly)','Super Bowl','Wimbledon'],0)
+        ]},
+      { id:'n2', catId:'current', title:'Pakistan Affairs', popular:false, duration:5,
+        desc:'Pakistan studies: capitals, history and geography.',
+        questions:[
+          q('What is the capital of Pakistan?',['Karachi','Lahore','Islamabad','Peshawar'],2),
+          q('What is the national language of Pakistan?',['Punjabi','Urdu','English','Sindhi'],1),
+          q('Quaid-e-Azam founded which country?',['India','Bangladesh','Pakistan','Turkey'],2),
+          q('Pakistan came into being in…?',['1945','1946','1947','1948'],2),
+          q('Which is the largest city of Pakistan?',['Lahore','Karachi','Islamabad','Multan'],1)
+        ]}
     ]);
   }
-  if(!DB.get(K.users, null)){
-    DB.set(K.users, [
-      {id:'u1', name:'Admin', email:'admin@quizmaster.com', pass:'admin123', role:'admin'},
-      {id:'u2', name:'Demo Student', email:'demo@quiz.com', pass:'demo123', role:'student'},
-      {id:'u3', name:'Ayesha Khan', email:'ayesha@quiz.com', pass:'ayesha123', role:'student'},
-      {id:'u4', name:'Bilal Ahmed', email:'bilal@quiz.com', pass:'bilal123', role:'student'},
-      {id:'u5', name:'Sara Malik', email:'sara@quiz.com', pass:'sara123', role:'student'}
+  if (!localStorage.getItem(MS.usersKey)){
+    saveUsers([
+      { name:'Site Admin', email:'admin@mindspark.com', pass:msHash('admin123'), role:'admin', joined:new Date().toISOString() },
+      { name:'Demo Student', email:'demo@mindspark.com', pass:msHash('demo123'), role:'student', joined:new Date().toISOString() }
     ]);
-    // Demo results so leaderboard/dashboard look alive (clearly demo data)
-    const now = Date.now(), day = 86400000;
-    DB.set(K.results, [
-      {id:'r1', userId:'u3', quizId:'gk1', score:5, total:5, percent:100, time:214, pass:true, date:now-3*day},
-      {id:'r2', userId:'u3', quizId:'sci1', score:4, total:5, percent:80, time:301, pass:true, date:now-2*day},
-      {id:'r3', userId:'u4', quizId:'prog1', score:5, total:5, percent:100, time:180, pass:true, date:now-2*day},
-      {id:'r4', userId:'u4', quizId:'cs1', score:4, total:5, percent:80, time:265, pass:true, date:now-1*day},
-      {id:'r5', userId:'u5', quizId:'math1', score:3, total:5, percent:60, time:400, pass:true, date:now-1*day},
-      {id:'r6', userId:'u5', quizId:'eng1', score:5, total:5, percent:100, time:150, pass:true, date:now-4*day},
-      {id:'r7', userId:'u2', quizId:'isl1', score:4, total:5, percent:80, time:220, pass:true, date:now-5*day}
+  }
+  if (!localStorage.getItem(MS.lbKey)){
+    /* Demo leaderboard seed — sample players, clearly not real users. */
+    saveLb([
+      { name:'Ayesha Khan',    score:5, total:5, pct:100, quiz:'JavaScript Basics' },
+      { name:'Hamza Sheikh',   score:5, total:5, pct:100, quiz:'World General Knowledge' },
+      { name:'Zainab Malik',   score:4, total:5, pct:80,  quiz:'Basic Mathematics' },
+      { name:'Sara Ahmed',     score:4, total:5, pct:80,  quiz:'English Grammar' },
+      { name:'Ali Raza',       score:4, total:5, pct:80,  quiz:'Computer Basics' },
+      { name:'Fatima Noor',    score:3, total:5, pct:60,  quiz:'General Science' },
+      { name:'Usman Tariq',    score:3, total:5, pct:60,  quiz:'Islamic Basics' },
+      { name:'Bilal Hussain',  score:3, total:5, pct:60,  quiz:'HTML & CSS' },
+      { name:'Maryam Javed',   score:2, total:5, pct:40,  quiz:'GK Challenge' },
+      { name:'Ahmed Raza',     score:2, total:5, pct:40,  quiz:'Algebra Essentials' }
     ]);
   }
 }
